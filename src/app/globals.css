@@ -70,3 +70,5 @@ html,body{max-width:100%;overflow-x:clip}.site-wrap,.owner-grid,.contact-grid,.h
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
+
+.wide-custom-fields{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}.wide-custom-fields input{flex:1 1 180px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff}.selection-property input{width:100%;min-width:0}
