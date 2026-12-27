@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PropertyRequestForm } from "./property-request-form";
 import { amenityLabels, type PropertyDetailsData } from "@/lib/property-details";
 
 type Locale = "tr" | "en" | "ru";
@@ -26,6 +27,7 @@ export function PropertyDialog({ property, locale, onClose, onRequest }: { prope
   const dialog = useRef<HTMLDialogElement>(null);
   const touchStart = useRef<number | null>(null);
   const [photo, setPhoto] = useState(0);
+  const [showRequest, setShowRequest] = useState(false);
   const t = copy[locale];
   const labels = { tr: { area: "Alan", floor: "Kat", features: "Olanaklar", transit: "Ulaşım", nearby: "Çevrede" }, en: { area: "Area", floor: "Floor", features: "Amenities", transit: "Transport", nearby: "Nearby" }, ru: { area: "Площадь", floor: "Этаж", features: "Удобства", transit: "Транспорт", nearby: "Рядом" } }[locale];
   const details = property.details ?? {};
@@ -72,7 +74,12 @@ export function PropertyDialog({ property, locale, onClose, onRequest }: { prope
         {details[`transit_${locale}`] && <section className="property-extra"><h3>{labels.transit}</h3><p>{details[`transit_${locale}`]}</p></section>}
         {details[`nearby_${locale}`] && <section className="property-extra"><h3>{labels.nearby}</h3><p>{details[`nearby_${locale}`]}</p></section>}
         {(phoneValid || whatsappValid || emailValid) && <section className="property-extra"><h3>{contactText.heading}</h3><div className="property-contact-actions">{phoneValid && <a href={`tel:+${phoneDigits}`}>{contactText.phone} · {details.contact_phone}</a>}{whatsappValid && <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noreferrer">{contactText.whatsapp}</a>}{emailValid && <a href={`mailto:${encodeURIComponent(contactEmail)}`}>{contactEmail}</a>}</div></section>}
-        <button className="button accent property-dialog-cta" type="button" onClick={() => onRequest(property)}>{t.request} <span aria-hidden="true">↗</span></button>
+        <div className="property-decision">
+          {property.status !== "available" && <p>{locale === "ru" ? "Сейчас объект занят. Вы можете запросить доступность на будущий срок или подобрать похожий вариант. Заявка не является бронированием." : locale === "en" ? "This property is currently unavailable. Ask about future dates or request a similar option. A request does not reserve the property." : "Bu ilan şu anda müsait değil. Gelecek tarihler için bilgi alabilir veya benzer bir ilan isteyebilirsiniz. Talep, rezervasyon anlamına gelmez."}</p>}
+          {!showRequest && <button className="button accent property-dialog-cta" type="button" onClick={() => setShowRequest(true)}>{property.status === "available" ? (locale === "ru" ? "Оставить заявку на квартиру" : locale === "en" ? "Request this property" : "Bu ilan için talep oluştur") : (locale === "ru" ? "Уточнить будущие даты" : locale === "en" ? "Ask about future dates" : "Gelecek tarihleri sorun")} <span aria-hidden="true">↗</span></button>}
+          {showRequest && <PropertyRequestForm property={property} locale={locale} />}
+          <button className="property-alternative" type="button" onClick={() => onRequest(property)}>{locale === "ru" ? "Подобрать похожую квартиру" : locale === "en" ? "Find a similar property" : "Benzer bir ilan isteyin"} ↗</button>
+        </div>
       </div>
     </div>
   </dialog>;

@@ -16,12 +16,12 @@ function hash(value: string, secret: string) {
 
 function escapeHtml(value: string) { return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-async function notifyTelegram(lead: { id: string; fullName: string; phone: string; email: string; intent: string; message: string; propertyName: string; requestType: string; searchMode: string; preferredCity: string; preferredDistrict: string; preferredRooms: string; preferredBudget: string }) {
+async function notifyTelegram(lead: { id: string; fullName: string; phone: string; email: string; intent: string; message: string; propertyName: string; referenceProperty: string; requestType: string; searchMode: string; preferredCity: string; preferredDistrict: string; preferredRooms: string; preferredBudget: string }) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
   if (!token || !chatId) return false;
   const label = lead.intent === "property_owner" ? "Собственник" : lead.intent === "residence_request" ? "Подбор" : "Заявка";
-  const text = [`<b>Новая заявка — ${label}</b>`, `<b>${escapeHtml(lead.fullName)}</b>`, escapeHtml(lead.phone || lead.email), lead.propertyName ? `Объект: ${escapeHtml(lead.propertyName)}` : "", lead.requestType ? `Запрос: ${escapeHtml(lead.requestType)}` : "", lead.searchMode ? `Цель: ${escapeHtml(lead.searchMode)}` : "", lead.preferredCity ? `Город: ${escapeHtml(lead.preferredCity)}` : "", lead.preferredDistrict ? `Район: ${escapeHtml(lead.preferredDistrict)}` : "", lead.preferredRooms ? `Комнаты: ${escapeHtml(lead.preferredRooms)}` : "", lead.preferredBudget ? `Бюджет: ${escapeHtml(lead.preferredBudget)}` : "", lead.message ? `\n${escapeHtml(lead.message)}` : "", `\nID: <code>${escapeHtml(lead.id)}</code>`].filter(Boolean).join("\n");
+  const text = [`<b>Новая заявка — ${label}</b>`, `<b>${escapeHtml(lead.fullName)}</b>`, escapeHtml(lead.phone || lead.email), lead.propertyName ? `Объект: ${escapeHtml(lead.propertyName)}` : "", lead.referenceProperty ? `Похожий объект: ${escapeHtml(lead.referenceProperty)}` : "", lead.requestType ? `Запрос: ${escapeHtml(lead.requestType)}` : "", lead.searchMode ? `Цель: ${escapeHtml(lead.searchMode)}` : "", lead.preferredCity ? `Город: ${escapeHtml(lead.preferredCity)}` : "", lead.preferredDistrict ? `Район: ${escapeHtml(lead.preferredDistrict)}` : "", lead.preferredRooms ? `Комнаты: ${escapeHtml(lead.preferredRooms)}` : "", lead.preferredBudget ? `Бюджет: ${escapeHtml(lead.preferredBudget)}` : "", lead.message ? `\n${escapeHtml(lead.message)}` : "", `\nID: <code>${escapeHtml(lead.id)}</code>`].filter(Boolean).join("\n");
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(5000), body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }) });
   return response.ok;
 }
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     });
 
     if (error) throw error;
-    const telegramDelivered = await notifyTelegram({ id: String(data), fullName, phone, email, intent, message, propertyName: safeText(leadContext.propertyName, 250) || "", requestType: safeText(leadContext.requestType, 120) || "", searchMode: safeText(leadContext.searchMode, 120) || "", preferredCity: safeText(leadContext.preferredCity, 120) || "", preferredDistrict: safeText(leadContext.preferredDistrict, 120) || "", preferredRooms: safeText(leadContext.preferredRooms, 80) || "", preferredBudget: safeText(leadContext.preferredBudget, 120) || "" }).catch(() => false);
+    const telegramDelivered = await notifyTelegram({ id: String(data), fullName, phone, email, intent, message, propertyName: safeText(leadContext.propertyName, 250) || "", referenceProperty: safeText(leadContext.referenceProperty, 250) || "", requestType: safeText(leadContext.requestType, 120) || "", searchMode: safeText(leadContext.searchMode, 120) || "", preferredCity: safeText(leadContext.preferredCity, 120) || "", preferredDistrict: safeText(leadContext.preferredDistrict, 120) || "", preferredRooms: safeText(leadContext.preferredRooms, 80) || "", preferredBudget: safeText(leadContext.preferredBudget, 120) || "" }).catch(() => false);
     if (!telegramDelivered) console.error("Telegram notification was not delivered; the lead is saved.");
     if (telegramDelivered) await createServiceClient().from("lead_events").insert({ agency_id: (await createServiceClient().from("leads").select("agency_id").eq("id", data).single()).data?.agency_id, lead_id: data, event_type: "telegram_notified", metadata: { channel: "telegram" } });
     return Response.json({ leadId: data }, { status: 201 });
