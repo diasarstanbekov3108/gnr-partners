@@ -37,7 +37,25 @@ export function PropertyDialog({ property, locale, onClose, onRequest }: { prope
   const contactEmail = (details.contact_email ?? "").trim();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
   const contactText = { tr: { phone: "Telefonla ara", whatsapp: "WhatsApp ile yazın", heading: "İlan iletişimi" }, en: { phone: "Call", whatsapp: "Message on WhatsApp", heading: "Property contact" }, ru: { phone: "Позвонить", whatsapp: "Написать в WhatsApp", heading: "Связь по объекту" } }[locale];
-  useEffect(() => { const element = dialog.current; if (element && !element.open) element.showModal(); }, []);
+  useEffect(() => {
+    const element = dialog.current;
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const previous = { position: body.style.position, top: body.style.top, width: body.style.width, overflow: body.style.overflow };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    if (element && !element.open) element.showModal();
+    return () => {
+      Object.assign(body.style, previous);
+      const root = document.documentElement;
+      const behavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, scrollY);
+      root.style.scrollBehavior = behavior;
+    };
+  }, []);
   return <dialog ref={dialog} className="property-dialog" aria-labelledby="property-dialog-title" onClose={onClose} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
     <div className="site-cursor dialog-cursor" aria-hidden="true"><span /></div>
     <div className="property-dialog-content">

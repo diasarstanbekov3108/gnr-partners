@@ -59,3 +59,14 @@ html,body{max-width:100%;overflow-x:clip}.site-wrap,.owner-grid,.contact-grid,.h
 }
 .property-extra{margin-top:24px}.property-extra h3{margin:0 0 12px;font-size:18px}.property-extra p{margin:0;color:var(--muted);font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.property-amenities{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.property-amenities li{padding:8px 12px;border:1px solid #e5e7ee;border-radius:999px;background:#f7f8fb;font-size:13px}.property-dialog-gallery{touch-action:pan-y}
 .property-contact-actions{display:flex;flex-wrap:wrap;gap:10px}.property-contact-actions a{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid #d9dfee;border-radius:8px;color:#273d93;font-size:13px;font-weight:700}.property-contact-actions a:hover{background:#eff2ff}
+
+/* Keep service descriptions aligned on narrow screens and contain dialog scrolling. */
+@media (max-width: 760px) {
+  .service-detail p { grid-column: 1; min-width: 0; }
+  .service-detail { grid-template-columns: minmax(0, 1fr) 72px; }
+  .service-row.is-open .service-detail { max-height: 400px; }
+}
+.property-dialog { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
