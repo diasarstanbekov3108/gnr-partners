@@ -12,7 +12,7 @@ export const amenityLabels = {
 export type PropertyDetailsData = {
   area?: string;
   floor?: string;
-  listing_number?: string; listing_date?: string; area_net?: string; building_floors?: string; building_age?: string; bathrooms?: string; maintenance_fee?: string; deposit?: string; complex_name?: string; maps_url?: string;
+  listing_number?: string; listing_date?: string; area_net?: string; building_floors?: string; building_age?: string; bathrooms?: string; maintenance_fee?: string; deposit?: string; complex_name?: string; maps_url?: string; maps_embed_url?: string;
   property_type?: string; heating?: string; kitchen?: string; furniture?: string; balcony_state?: string; elevator_state?: string; parking_type?: string; occupancy?: string; complex?: string; title_deed?: string; energy_certificate?: string;
   amenities?: string[];
   contact_phone?: string;
@@ -54,4 +54,16 @@ export function isGoogleMapsUrl(value: string): boolean {
     const host = url.hostname.toLowerCase();
     return url.protocol === "https:" && !url.username && !url.password && ((host === "maps.app.goo.gl") || (host === "goo.gl" && url.pathname.startsWith("/maps")) || (/^(?:www\.|maps\.)?google\.(?:com|com\.tr|ru|co\.uk)$/.test(host) && (host.startsWith("maps.") || url.pathname.startsWith("/maps"))));
   } catch { return false; }
+}
+
+/** Accept only Google Maps-generated embed addresses, never arbitrary iframe markup. */
+export function googleMapsEmbedUrl(value: string): string | null {
+  const trimmed = value.trim();
+  const match = trimmed.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+  const candidate = (match?.[1] ?? trimmed).replace(/&amp;/g, "&");
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" || url.username || url.password || url.port || !/^(?:www\.)?google\.(?:com|com\.tr|ru|co\.uk)$/.test(url.hostname.toLowerCase()) || url.pathname !== "/maps/embed" || !url.searchParams.get("pb")) return null;
+    return url.href;
+  } catch { return null; }
 }

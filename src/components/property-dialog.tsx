@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PropertyRequestForm } from "./property-request-form";
-import { amenityLabels, propertyOptions, propertyNumbers, isGoogleMapsUrl, type PropertyDetailsData } from "@/lib/property-details";
+import { amenityLabels, propertyOptions, propertyNumbers, isGoogleMapsUrl, googleMapsEmbedUrl, type PropertyDetailsData } from "@/lib/property-details";
 
 type Locale = "tr" | "en" | "ru";
 export type PropertyDetails = {
@@ -77,7 +77,7 @@ export function PropertyDialog({ property, locale, onClose, onRequest }: { prope
           {details.listing_date && <div><dt>{locale === "ru" ? "Дата объявления" : locale === "en" ? "Listing date" : "İlan tarihi"}</dt><dd>{details.listing_date}</dd></div>}
           {details.complex_name && <div><dt>{locale === "ru" ? "Жилой комплекс" : locale === "en" ? "Residential complex" : "Site adı"}</dt><dd>{details.complex_name}</dd></div>}
         </dl></section>
-        {details.maps_url && isGoogleMapsUrl(details.maps_url) && <section className="property-extra"><h3>{t.location}</h3><a className="property-map-link" href={details.maps_url} target="_blank" rel="noopener noreferrer">{locale === "ru" ? "Открыть в Google Maps" : locale === "en" ? "Open in Google Maps" : "Google Maps'te aç"} ↗</a></section>}
+        {((details.maps_embed_url && googleMapsEmbedUrl(details.maps_embed_url)) || (details.maps_url && isGoogleMapsUrl(details.maps_url))) && <section className="property-extra"><h3>{t.location}</h3>{details.maps_embed_url && googleMapsEmbedUrl(details.maps_embed_url) && <iframe className="property-map-frame" src={googleMapsEmbedUrl(details.maps_embed_url) ?? undefined} title={locale === "ru" ? `Расположение: ${property.name}` : locale === "en" ? `Location: ${property.name}` : `Konum: ${property.name}`} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}{details.maps_url && isGoogleMapsUrl(details.maps_url) && <a className="property-map-link" href={details.maps_url} target="_blank" rel="noopener noreferrer">{locale === "ru" ? "Открыть в Google Maps" : locale === "en" ? "Open in Google Maps" : "Google Maps'te aç"} ↗</a>}</section>}
         {amenities.length > 0 && <section className="property-extra"><h3>{labels.features}</h3><ul className="property-amenities">{amenities.map(key => <li key={key}>{amenityLabels[key][locale]}</li>)}</ul></section>}
         {details[`transit_${locale}`] && <section className="property-extra"><h3>{labels.transit}</h3><p>{details[`transit_${locale}`]}</p></section>}
         {details[`nearby_${locale}`] && <section className="property-extra"><h3>{labels.nearby}</h3><p>{details[`nearby_${locale}`]}</p></section>}
