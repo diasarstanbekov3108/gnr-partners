@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PropertyRequestForm } from "./property-request-form";
-import { amenityLabels, type PropertyDetailsData } from "@/lib/property-details";
+import { amenityLabels, propertyOptions, propertyNumbers, isGoogleMapsUrl, type PropertyDetailsData } from "@/lib/property-details";
 
 type Locale = "tr" | "en" | "ru";
 export type PropertyDetails = {
@@ -70,6 +70,14 @@ export function PropertyDialog({ property, locale, onClose, onRequest }: { prope
         <div className="property-dialog-heading"><div><span className={`status-badge status-${property.status}`}>{t.status[property.status]}</span><h2 id="property-dialog-title">{property.name}</h2></div><strong>{property.price}</strong></div>
         <div className="property-dialog-facts"><div><span>{t.location}</span><b>{property.area}</b></div>{property.bedrooms && <div><span>{t.rooms}</span><b>{property.bedrooms}</b></div>}{details.area && <div><span>{labels.area}</span><b>{details.area} м²</b></div>}{details.floor && <div><span>{labels.floor}</span><b>{details.floor}</b></div>}</div>
         <div className="property-dialog-description"><h3>{t.description}</h3><p>{property.descriptions[locale] || t.noDescription}</p></div>
+        <section className="property-extra property-specifications"><h3>{locale === "ru" ? "Характеристики" : locale === "en" ? "Property details" : "İlan özellikleri"}</h3><dl>
+          {Object.entries(propertyNumbers).map(([key, names]) => { const value = details[key as keyof PropertyDetailsData]; return typeof value === "string" && value ? <div key={key}><dt>{names[locale]}</dt><dd>{value}</dd></div> : null; })}
+          {Object.entries(propertyOptions).map(([key, field]) => { const value = details[key as keyof PropertyDetailsData]; const options: Record<string, { ru: string; tr: string; en: string }> = field.values; return typeof value === "string" && options[value] ? <div key={key}><dt>{field.label[locale]}</dt><dd>{options[value][locale]}</dd></div> : null; })}
+          {details.listing_number && <div><dt>{locale === "ru" ? "Номер объявления" : locale === "en" ? "Listing number" : "İlan numarası"}</dt><dd>{details.listing_number}</dd></div>}
+          {details.listing_date && <div><dt>{locale === "ru" ? "Дата объявления" : locale === "en" ? "Listing date" : "İlan tarihi"}</dt><dd>{details.listing_date}</dd></div>}
+          {details.complex_name && <div><dt>{locale === "ru" ? "Жилой комплекс" : locale === "en" ? "Residential complex" : "Site adı"}</dt><dd>{details.complex_name}</dd></div>}
+        </dl></section>
+        {details.maps_url && isGoogleMapsUrl(details.maps_url) && <section className="property-extra"><h3>{t.location}</h3><a className="property-map-link" href={details.maps_url} target="_blank" rel="noopener noreferrer">{locale === "ru" ? "Открыть в Google Maps" : locale === "en" ? "Open in Google Maps" : "Google Maps'te aç"} ↗</a></section>}
         {amenities.length > 0 && <section className="property-extra"><h3>{labels.features}</h3><ul className="property-amenities">{amenities.map(key => <li key={key}>{amenityLabels[key][locale]}</li>)}</ul></section>}
         {details[`transit_${locale}`] && <section className="property-extra"><h3>{labels.transit}</h3><p>{details[`transit_${locale}`]}</p></section>}
         {details[`nearby_${locale}`] && <section className="property-extra"><h3>{labels.nearby}</h3><p>{details[`nearby_${locale}`]}</p></section>}

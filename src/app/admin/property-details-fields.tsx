@@ -1,6 +1,6 @@
 "use client";
 
-import { amenityLabels, type PropertyDetailsData } from "@/lib/property-details";
+import { amenityLabels, propertyOptions, propertyNumbers, isGoogleMapsUrl, type PropertyDetailsData } from "@/lib/property-details";
 import { useAdminLocale } from "./locale";
 
 export default function PropertyDetailsFields({ value, onChange }: { value?: PropertyDetailsData; onChange: (value: PropertyDetailsData) => void }) {
@@ -15,6 +15,15 @@ export default function PropertyDetailsFields({ value, onChange }: { value?: Pro
   return <fieldset className="property-details-fields">
     <legend>{text.title}</legend><p>{text.hint}</p>
     <div className="property-details-grid"><label>{text.area}<input type="number" min="0" step="0.01" value={details.area ?? ""} onChange={event => change("area", event.target.value)} /></label><label>{text.floor}<input maxLength={60} value={details.floor ?? ""} onChange={event => change("floor", event.target.value)} /></label></div>
+    <div className="property-details-grid">
+      {Object.entries(propertyNumbers).map(([key, names]) => <label key={key}>{names[locale]}<input type="number" min="0" step={key === "area_net" ? "0.01" : "1"} value={details[key as keyof PropertyDetailsData] as string ?? ""} onChange={event => change(key as keyof PropertyDetailsData, event.target.value)} /></label>)}
+      {Object.entries(propertyOptions).map(([key, field]) => <label key={key}>{field.label[locale]}<select value={details[key as keyof PropertyDetailsData] as string ?? ""} onChange={event => change(key as keyof PropertyDetailsData, event.target.value)}><option value="">{locale === "ru" ? "Не указано" : locale === "en" ? "Not specified" : "Belirtilmedi"}</option>{Object.entries(field.values).map(([option, names]) => <option key={option} value={option}>{names[locale]}</option>)}</select></label>)}
+      <label>{locale === "ru" ? "Номер объявления" : locale === "en" ? "Listing number" : "İlan numarası"}<input maxLength={80} value={details.listing_number ?? ""} onChange={event => change("listing_number", event.target.value)} /></label>
+      <label>{locale === "ru" ? "Дата объявления" : locale === "en" ? "Listing date" : "İlan tarihi"}<input type="date" value={details.listing_date ?? ""} onChange={event => change("listing_date", event.target.value)} /></label>
+      <label>{locale === "ru" ? "Название жилого комплекса" : locale === "en" ? "Residential complex name" : "Site adı"}<input maxLength={120} value={details.complex_name ?? ""} onChange={event => change("complex_name", event.target.value)} /></label>
+      <label>{locale === "ru" ? "Публичная ссылка Google Maps" : locale === "en" ? "Public Google Maps link" : "Herkese açık Google Maps bağlantısı"}<input type="url" maxLength={1000} placeholder="https://maps.app.goo.gl/…" value={details.maps_url ?? ""} onChange={event => { const input = event.currentTarget; input.setCustomValidity(input.value && !isGoogleMapsUrl(input.value) ? (locale === "ru" ? "Введите ссылку Google Maps, начинающуюся с https://" : locale === "en" ? "Enter an HTTPS Google Maps link" : "HTTPS Google Maps bağlantısı girin") : ""); change("maps_url", input.value); }} /></label>
+    </div>
+    <p>{locale === "ru" ? "Ссылка будет видна посетителям. Указывайте точное расположение только с согласия собственника." : locale === "en" ? "Visitors can see this link. Only share the exact location with the owner's consent." : "Bu bağlantı ziyaretçilere gösterilir. Kesin konumu yalnızca mülk sahibinin izniyle paylaşın."}</p>
     <p className="property-contact-hint">{text.contactHint}</p>
     <div className="property-details-grid"><label>{text.phone}<input type="tel" maxLength={25} pattern="\+?[0-9 ]{7,24}" placeholder="+90 555 123 45 67" value={details.contact_phone ?? ""} onChange={event => change("contact_phone", event.target.value)} /></label><label>{text.whatsapp}<input type="tel" maxLength={25} pattern="\+?[0-9 ]{7,24}" placeholder="+90 555 123 45 67" value={details.whatsapp_phone ?? ""} onChange={event => change("whatsapp_phone", event.target.value)} /></label><label>{text.email}<input type="email" maxLength={254} placeholder="name@example.com" value={details.contact_email ?? ""} onChange={event => change("contact_email", event.target.value)} /></label></div>
     <span className="property-details-label">{text.features}</span><div className="property-amenity-options">{Object.entries(amenityLabels).map(([key, names]) => <label key={key}><input type="checkbox" checked={details.amenities?.includes(key) ?? false} onChange={event => change("amenities", event.target.checked ? [...(details.amenities ?? []), key] : (details.amenities ?? []).filter(item => item !== key))} />{names[locale]}</label>)}</div>
