@@ -36,3 +36,5 @@
 .property-details-fields .property-contact-hint{margin:20px 0 10px}
 
 .property-form .property-form-heading{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px}.property-form .property-form-heading h2{margin:0}.property-form-close{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #dfe3ea;border-radius:8px;background:#fff;color:#354064;font-size:13px;font-weight:700;cursor:pointer}.property-form-close:hover{background:#f1f3f8}.property-form-close span{font-size:20px;line-height:1}.property-form-close:disabled{opacity:.5;cursor:wait}@media(max-width:620px){.property-form .property-form-heading{align-items:flex-start}.property-form .property-form-heading h2{font-size:1.25rem}}
+
+.property-form .property-form-error{grid-column:1/-1;margin:0;padding:12px 14px;border:1px solid #f1c3c3;border-radius:8px;background:#fff1f1;color:#9c2424;font-size:14px;line-height:1.5}
